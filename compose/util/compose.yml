@@ -133,7 +133,7 @@ services:
         ports:
             - 3002:3000 # 3000 on host is already used by WUD
         env_file:
-            - .env
+            - homepage.env
         environment:
             - PUID=1000
             - PGID=1000
@@ -158,10 +158,6 @@ services:
         restart: always
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock
-
-volumes:
-    portainer_data:
-        driver: local
 
 networks:
     backend_net:

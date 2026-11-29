@@ -1,0 +1,42 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/settings/
+
+providers:
+  finnhub: "{{HOMEPAGE_VAR_FINNHUB_KEY}}"
+
+title: home52lab
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+useEqualHeights: true
+cardBlur: md
+target: _blank
+bookmarksStyle: icons
+maxGroupColumns: 3
+
+background:
+  image: /images/background.jpg
+  blur: sm
+  saturate: 80
+  brightness: 60
+
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+
+layout:
+  Shortcuts:
+    header: false
+  Media:
+    header: false
+    style: row
+    columns: 5
+  Downloads:
+    header: false
+  Calendar:
+    header: false
+  System:
+    header: false

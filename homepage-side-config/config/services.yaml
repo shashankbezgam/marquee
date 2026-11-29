@@ -1,0 +1,192 @@
+- Media:
+    - Plex:
+        icon: plex.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:32400/web
+        description: Media server
+        server: my-docker
+        container: plex
+        widgets:
+          - type: plex
+            url: http://plex:32400
+            key: "{{HOMEPAGE_VAR_PLEX_TOKEN}}"
+          - type: tautulli
+            url: http://tautulli:8181
+            key: "{{HOMEPAGE_VAR_TAUTULLI_KEY}}"
+            enableUser: true
+
+    - Radarr:
+        icon: radarr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:7878
+        description: Movie management
+        server: my-docker
+        container: radarr
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+
+    - Sonarr:
+        icon: sonarr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:8989
+        description: TV series management
+        server: my-docker
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:9696
+        description: Indexer management
+        server: my-docker
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://gluetunvpn:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+
+    - Seerr:
+        icon: overseerr.png
+        href: https://seerr.home52lab.duckdns.org
+        description: Request management
+        server: my-docker
+        container: seerr
+        widget:
+          type: seerr
+          url: http://seerr:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+
+- Downloads:
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:8080
+        server: my-docker
+        container: qbittorrent
+        widget:
+          type: qbittorrent
+          url: http://gluetunvpn:8080
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+
+    - Gluetun:
+        icon: gluetun.png
+        description: NordVPN tunnel
+        server: my-docker
+        container: gluetunvpn
+        widget:
+          type: gluetun
+          url: http://gluetunvpn:8000
+          key: "{{HOMEPAGE_VAR_GLUETUN_KEY}}"
+          version: 2
+
+    - Lidarr:
+        icon: lidarr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:8686
+        description: Music management
+        server: my-docker
+        container: lidarr
+        widget:
+          type: lidarr
+          url: http://lidarr:8686
+          key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
+
+    - Bazarr:
+        icon: bazarr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:6767
+        description: Subtitles
+        server: my-docker
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+
+    - Qui:
+        icon: mdi-download-network
+        href: https://qui.home52lab.duckdns.org
+        description: qBittorrent web UI
+        server: my-docker
+        container: qui
+
+- Calendar:
+    - Releases:
+        widget:
+          type: calendar
+          firstDayInWeek: sunday
+          view: monthly
+          maxEvents: 10
+          showTime: true
+          timezone: Asia/Kolkata
+          integrations:
+            - type: sonarr
+              service_group: Media
+              service_name: Sonarr
+              color: teal
+            - type: radarr
+              service_group: Media
+              service_name: Radarr
+              color: amber
+            - type: lidarr
+              service_group: Downloads
+              service_name: Lidarr
+              color: violet
+
+    - Agenda:
+        widget:
+          type: calendar
+          view: agenda
+          maxEvents: 10
+          showTime: true
+          previousDays: 0
+          timezone: Asia/Kolkata
+          integrations:
+            - type: sonarr
+              service_group: Media
+              service_name: Sonarr
+              color: teal
+            - type: radarr
+              service_group: Media
+              service_name: Radarr
+              color: amber
+            - type: lidarr
+              service_group: Downloads
+              service_name: Lidarr
+              color: violet
+
+- System:
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:3001
+        server: my-docker
+        container: uptime-kuma
+        widget:
+          type: uptimekuma
+          url: http://uptime-kuma:3001
+          slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
+
+    - What's Up Docker:
+        icon: whats-up-docker.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:3000
+        description: Image updates
+        server: my-docker
+        container: wud
+        widget:
+          type: whatsupdocker
+          url: http://wud:3000
+          username: "{{HOMEPAGE_VAR_WUD_USER}}"
+          password: "{{HOMEPAGE_VAR_WUD_PASS}}"
+
+    - Authelia:
+        icon: authelia.png
+        href: "{{HOMEPAGE_VAR_AUTH_URL}}"
+        description: SSO
+        server: my-docker
+        container: authelia
+
+    - FlareSolverr:
+        icon: flaresolverr.png
+        description: Cloudflare solver
+        server: my-docker
+        container: flaresolverr

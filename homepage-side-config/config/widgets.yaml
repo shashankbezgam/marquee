@@ -1,0 +1,45 @@
+- resources:
+    label: Homelab
+    cpu: true
+    memory: true
+    disk: /
+    cputemp: true
+    tempmin: 0
+    tempmax: 100
+    units: metric
+
+- resources:
+    label: Media
+    disk: /mnt/data
+
+- search:
+    provider: google
+    focus: false
+    showSearchSuggestions: true
+    target: _blank
+
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: short
+      timeStyle: short
+      hour12: false
+
+- openmeteo:
+    label: Hyderabad
+    latitude: 17.385
+    longitude: 78.4867
+    timezone: Asia/Kolkata
+    units: metric
+    cache: 5
+
+# Stocks row from your image. Needs a free Finnhub API key.
+# Uncomment and add `providers: { finnhub: YOUR_KEY }` to settings.yaml.
+- stocks:
+    provider: finnhub
+    color: true
+    cache: 1
+    watchlist:
+      - VTI
+      - VXUS
+      - VT

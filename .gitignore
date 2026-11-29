@@ -221,6 +221,7 @@ appdata/
 
 # secrets — real values never committed
 .env
+homepage.env
 **/.env
 !**/.env.example
 

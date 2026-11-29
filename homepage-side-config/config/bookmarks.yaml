@@ -1,0 +1,16 @@
+- Shortcuts:
+    - Reddit:
+        - icon: reddit.png
+          href: https://reddit.com
+    - Gmail:
+        - icon: gmail.png
+          href: https://mail.google.com
+    - YouTube:
+        - icon: youtube.png
+          href: https://youtube.com
+    - GitHub:
+        - icon: github.png
+          href: https://github.com
+    - Cloudflare:
+        - icon: cloudflare.png
+          href: https://dash.cloudflare.com

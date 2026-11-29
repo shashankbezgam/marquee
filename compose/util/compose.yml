@@ -143,12 +143,15 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/homepage/config:/app/config
             - /docker/appdata/homepage/images:/app/public/images
+            - /data:/mnt/data:ro # ADDED: lets the resources widget show free space on /data
             # NO docker.sock here. Docker access goes through readonly-socket-proxy.
         networks:
             - backend_net
             - readonly_socket_net
         depends_on:
             - readonly-socket-proxy
+        extra_hosts:
+            - "auth.home52lab.duckdns.org:host-gateway" # ADDED: OIDC discovery, same as qui
 
     deunhealth:
         image: qmcgaw/deunhealth

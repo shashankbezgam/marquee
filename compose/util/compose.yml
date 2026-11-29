@@ -7,9 +7,6 @@ services:
             - wud.watch.digest=true
             - wud.trigger.exclude=dockercompose.auto
         restart: unless-stopped
-        # ports:
-        # Bind to internal LAN/VPC IP or firewall port 2375 to allow only Central WUD
-        # - "2375:2375"
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock:ro
         environment:
@@ -23,8 +20,8 @@ services:
             - POST=1
             - NETWORKS=1
             - VOLUMES=1
+            - DELETE=1
             # Explicitly deny all mutating operations
-            - DELETE=0
             - BUILD=0
             - COMMIT=0
             - EXEC=0
@@ -35,9 +32,9 @@ services:
             - socket_net
 
     # Dedicated READ-ONLY socket proxy for Homepage (public dashboard)
-    homepage-socket-proxy:
+    readonly-socket-proxy:
         image: tecnativa/docker-socket-proxy:latest
-        container_name: homepage-socket-proxy
+        container_name: readonly-socket-proxy
         labels:
             - wud.watch=true
             - wud.watch.digest=true
@@ -65,7 +62,7 @@ services:
             - SWARM=0
             - SYSTEM=0
         networks:
-            - homepage_socket_net
+            - readonly_socket_net
 
     wud:
         image: getwud/wud:latest
@@ -88,37 +85,6 @@ services:
             - socket_net
         depends_on:
             - docker-socket-proxy
-
-    # Create directories that store your stacks and store Dockge's stack
-    # > mkdir -p /opt/stacks /opt/dockge
-    # > cd /opt/dockge
-    # > docker compose up -d
-    dockge:
-        image: louislam/dockge:latest
-        container_name: dockge
-        hostname: dockge
-        restart: unless-stopped
-        labels:
-            - wud.watch=true
-            - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
-        ports:
-            - 5001:5001
-        volumes:
-            - /etc/localtime:/etc/localtime:ro
-            - /var/run/docker.sock:/var/run/docker.sock
-            - ./data:/app/data
-            # Stacks Directory
-            # ⚠️ READ IT CAREFULLY. If you did it wrong, your data could end up writing into a WRONG PATH.
-            # ⚠️ 1. FULL path only. No relative path (MUST)
-            # ⚠️ 2. Left Stacks Path === Right Stacks Path (MUST)
-            - /opt/stacks:/opt/stacks
-        environment:
-            - TZ=Asia/Kolkata
-            # Tell Dockge where to find the stacks
-            - DOCKGE_STACKS_DIR=/opt/stacks
-        networks:
-            - backend_net
 
     uptime-kuma:
         image: louislam/uptime-kuma:latest
@@ -150,24 +116,9 @@ services:
                 max-file: "3"
         networks:
             - backend_net
-
-    portainer:
-        image: portainer/portainer-ce:lts
-        container_name: portainer
-        hostname: portainer
-        labels:
-            - wud.watch=true
-            - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
-        restart: unless-stopped
-        ports:
-            - 8000:8000
-            - 9443:9443
-        volumes:
-            - /var/run/docker.sock:/var/run/docker.sock
-            - portainer_data:/data
-        networks:
-            - backend_net
+            - readonly_socket_net # read-only Docker access via readonly-socket-proxy
+        depends_on:
+            - readonly-socket-proxy
 
     # Homepage dashboard (gethomepage.dev) with Authelia OIDC
     homepage:
@@ -192,18 +143,18 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/homepage/config:/app/config
             - /docker/appdata/homepage/images:/app/public/images
-            # NO docker.sock here. Docker access goes through homepage-socket-proxy.
+            # NO docker.sock here. Docker access goes through readonly-socket-proxy.
         networks:
             - backend_net
-            - homepage_socket_net
+            - readonly_socket_net
         depends_on:
-            - homepage-socket-proxy
+            - readonly-socket-proxy
 
     deunhealth:
-            image: qmcgaw/deunhealth
-            restart: always
-            volumes:
-                - /var/run/docker.sock:/var/run/docker.sock
+        image: qmcgaw/deunhealth
+        restart: always
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
     portainer_data:
@@ -214,5 +165,5 @@ networks:
         external: true
     socket_net:
         internal: true
-    homepage_socket_net:
+    readonly_socket_net:
         internal: true

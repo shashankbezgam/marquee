@@ -6,6 +6,9 @@ server:
 log:
   level: 'info'
 
+totp:
+  issuer: 'Syska LED HomeLab'
+
 # Secrets come from .env via env_file in compose. Do NOT put them here.
 # Authelia binds them by name:
 #   AUTHELIA_SESSION_SECRET
@@ -22,7 +25,7 @@ session:
     - name: 'authelia_session'
       domain: 'home52lab.duckdns.org'
       authelia_url: 'https://auth.home52lab.duckdns.org'
-      default_redirection_url: 'https://seerr.home52lab.duckdns.org' # Will be changed to Homepage dashboard
+      default_redirection_url: 'https://home.home52lab.duckdns.org' # Will be changed to Homepage dashboard
       expiration: '2 hour'
       inactivity: '10 minutes'
       remember_me: '1 month'
@@ -38,14 +41,14 @@ notifier:
 
 access_control:
   default_policy: 'deny'
-  rules:
-    # - domain:
-    #     - '.home52lab.duckdns.org'
-    #   policy: 'bypass'
-    - domain:
-        # - 'homepage.home52lab.duckdns.org'
-        - 'qui.home52lab.duckdns.org'
-      policy: 'two_factor'
+  # rules:
+  #   - domain:
+  #       - '.home52lab.duckdns.org'
+  #     policy: 'bypass'
+  #   - domain:
+  #       - 'home.home52lab.duckdns.org'
+  #       - 'qui.home52lab.duckdns.org'
+  #     policy: 'two_factor'
 
 identity_providers:
   oidc:
@@ -55,27 +58,14 @@ identity_providers:
         use: 'sig'
         key: {{ secret "/config/keys/private.pem" | mindent 10 "|" | msquote }}
     clients:
-      - client_id: 'qui'
-        client_name: 'qui'
-        client_secret: '{{ env "QUI_OIDC_CLIENT_SECRET_DIGEST" }}'
-        public: false
-        authorization_policy: 'two_factor'
-        consent_mode: 'implicit'
-        redirect_uris:
-          - 'https://qui.home52lab.duckdns.org/api/auth/oidc/callback'
-        scopes:
-          - 'openid'
-          - 'profile'
-          - 'email'
-          - 'groups'
       - client_id: 'homepage'
         client_name: 'Homepage'
         client_secret: '{{ env "HOMEPAGE_OIDC_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: 'two_factor'   # or two_factor
         consent_mode: 'implicit'
-        require_pkce: false
-        pkce_challenge_method: ''
+        # require_pkce: false
+        # pkce_challenge_method: ''
         redirect_uris:
           - 'https://home.home52lab.duckdns.org/api/auth/callback/homepage-oidc'
         scopes:
@@ -88,4 +78,19 @@ identity_providers:
         grant_types:
           - 'authorization_code'
         userinfo_signed_response_alg: 'none'
+        token_endpoint_auth_method: 'client_secret_basic'
+      - client_id: 'qui'
+        client_name: 'qui'
+        client_secret: '{{ env "QUI_OIDC_CLIENT_SECRET_DIGEST" }}'
+        public: false
+        authorization_policy: 'two_factor'
+        consent_mode: 'implicit'
+        redirect_uris:
+          - 'https://qui.home52lab.duckdns.org/api/auth/oidc/callback'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+        response_types: ['code']
+        grant_types: ['authorization_code']
         token_endpoint_auth_method: 'client_secret_basic'

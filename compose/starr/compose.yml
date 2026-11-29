@@ -25,11 +25,11 @@ services:
             # Glutun can act as an HTTP/HTTPS web proxy
             # that passes your traffic through the VPN
             # Using built-in HTTP Proxy and Shadowsocks Proxy
-            - HTTPPROXY=on   # HTTP proxy is highly recommended over SOCKS5
+            # - HTTPPROXY=on   # HTTP proxy is highly recommended over SOCKS5
             # - SHADOWSOCKS=on
         ports:
             - 8080:8080 # qBittorrent WebUI
-            - 8888:8888 # Built-in HTTP Proxy
+            # - 8888:8888 # Built-in HTTP Proxy
             # - 8388:8388 # Shadowsocks Proxy (TCP/UDP)
             - 8191:8191 # Flaresolverr
             - 9696:9696 # Prowlarr

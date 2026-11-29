@@ -34,6 +34,39 @@ services:
         networks:
             - socket_net
 
+    # Dedicated READ-ONLY socket proxy for Homepage (public dashboard)
+    homepage-socket-proxy:
+        image: tecnativa/docker-socket-proxy:latest
+        container_name: homepage-socket-proxy
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.exclude=dockercompose.auto
+        restart: unless-stopped
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        environment:
+            # Homepage only needs to list containers and read their status/stats
+            - CONTAINERS=1
+            - PING=1
+            - VERSION=1
+            # No writes of any kind
+            - POST=0
+            - DELETE=0
+            - IMAGES=0
+            - INFO=0
+            - EVENTS=0
+            - NETWORKS=0
+            - VOLUMES=0
+            - BUILD=0
+            - COMMIT=0
+            - EXEC=0
+            - SECRETS=0
+            - SWARM=0
+            - SYSTEM=0
+        networks:
+            - homepage_socket_net
+
     wud:
         image: getwud/wud:latest
         container_name: wud
@@ -136,6 +169,42 @@ services:
         networks:
             - backend_net
 
+    # Homepage dashboard (gethomepage.dev) with Authelia OIDC
+    homepage:
+        image: ghcr.io/gethomepage/homepage:latest
+        container_name: homepage
+        hostname: homepage
+        restart: unless-stopped
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.include=dockercompose.auto
+        ports:
+            - 3002:3000 # 3000 on host is already used by WUD
+        env_file:
+            - homepage.env
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Asia/Kolkata
+            - LOG_TARGETS=stdout
+        volumes:
+            - /etc/localtime:/etc/localtime:ro
+            - /docker/appdata/homepage/config:/app/config
+            - /docker/appdata/homepage/images:/app/public/images
+            # NO docker.sock here. Docker access goes through homepage-socket-proxy.
+        networks:
+            - backend_net
+            - homepage_socket_net
+        depends_on:
+            - homepage-socket-proxy
+
+deunhealth:
+        image: qmcgaw/deunhealth
+        restart: always
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock
+
 volumes:
     portainer_data:
         driver: local
@@ -144,4 +213,6 @@ networks:
     backend_net:
         external: true
     socket_net:
+        internal: true
+    homepage_socket_net:
         internal: true

@@ -50,6 +50,7 @@ services:
             - wud.watch=true
             - wud.watch.digest=true
             - wud.trigger.include=dockercompose.auto
+            - deunhealth.restart.on.unhealthy=true
         environment:
             - PUID=1000
             - PGID=1000
@@ -68,6 +69,7 @@ services:
         depends_on:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected
+                restart: true
 
     # A Better Qbittorrent WebUI
     qui:

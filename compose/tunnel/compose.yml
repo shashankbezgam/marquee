@@ -24,7 +24,7 @@ services:
     #         - backend_net
     #     restart: unless-stopped
 
-     authelia:
+    authelia:
         image: authelia/authelia:latest
         container_name: authelia
         hostname: authelia

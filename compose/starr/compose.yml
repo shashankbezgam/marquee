@@ -97,6 +97,8 @@ services:
         restart: unless-stopped
         depends_on:
             - qbittorrent
+        extra_hosts:
+            - "auth.home52lab.duckdns.org:host-gateway"   # proxy server LAN IP
 
     sonarr:
         image: lscr.io/linuxserver/sonarr:latest

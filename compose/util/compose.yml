@@ -182,7 +182,7 @@ services:
         ports:
             - 3002:3000 # 3000 on host is already used by WUD
         env_file:
-            - homepage.env
+            - .env
         environment:
             - PUID=1000
             - PGID=1000
@@ -199,11 +199,11 @@ services:
         depends_on:
             - homepage-socket-proxy
 
-deunhealth:
-        image: qmcgaw/deunhealth
-        restart: always
-        volumes:
-            - /var/run/docker.sock:/var/run/docker.sock
+    deunhealth:
+            image: qmcgaw/deunhealth
+            restart: always
+            volumes:
+                - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
     portainer_data:

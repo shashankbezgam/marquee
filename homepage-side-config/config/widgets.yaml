@@ -40,6 +40,8 @@
     color: true
     cache: 1
     watchlist:
-      - VTI
-      - VXUS
-      - VT
+        - NVDA
+        - AAPL
+        - ANT
+        - SPCX
+        - TSLA

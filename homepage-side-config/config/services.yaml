@@ -69,6 +69,8 @@
           url: http://gluetunvpn:8080
           username: "{{HOMEPAGE_VAR_QBIT_USER}}"
           password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+          enableLeechProgress: true
+          enableLeechSize: true
 
     - Gluetun:
         icon: gluetun.png

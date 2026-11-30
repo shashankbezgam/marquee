@@ -1,18 +1,26 @@
 - Media:
     - Plex:
         icon: plex.png
-        href: http://{{HOMEPAGE_VAR_LAN_IP}}:32400/web
-        description: Media server
+        # href: http://{{HOMEPAGE_VAR_LAN_IP}}:32400/web
+        href: https://plex.home52lab.duckdns.org/web
+        description: Media streaming server
         server: my-docker
         container: plex
-        widgets:
-          - type: plex
-            url: http://plex:32400
-            key: "{{HOMEPAGE_VAR_PLEX_TOKEN}}"
-          - type: tautulli
-            url: http://tautulli:8181
-            key: "{{HOMEPAGE_VAR_TAUTULLI_KEY}}"
-            enableUser: true
+        widget:
+          type: plex
+          url: http://plex:32400
+          key: "{{HOMEPAGE_VAR_PLEX_TOKEN}}"
+
+    - Seerr:
+        icon: overseerr.png
+        href: https://seerr.home52lab.duckdns.org
+        description: Request management
+        server: my-docker
+        container: seerr
+        widget:
+          type: seerr
+          url: http://seerr:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
 
     - Radarr:
         icon: radarr.png
@@ -47,21 +55,11 @@
           url: http://gluetunvpn:9696
           key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
 
-    - Seerr:
-        icon: overseerr.png
-        href: https://seerr.home52lab.duckdns.org
-        description: Request management
-        server: my-docker
-        container: seerr
-        widget:
-          type: seerr
-          url: http://seerr:5055
-          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
-
 - Downloads:
     - qBittorrent:
         icon: qbittorrent.png
-        href: http://{{HOMEPAGE_VAR_LAN_IP}}:8080
+        # href: http://{{HOMEPAGE_VAR_LAN_IP}}:8080
+        href: https://qui.home52lab.duckdns.org
         server: my-docker
         container: qbittorrent
         widget:
@@ -71,6 +69,13 @@
           password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
           enableLeechProgress: true
           enableLeechSize: true
+
+    - Qui:
+        icon: mdi-download-network
+        href: https://qui.home52lab.duckdns.org
+        description: qBittorrent web UI
+        server: my-docker
+        container: qui
 
     - Gluetun:
         icon: gluetun.png
@@ -104,13 +109,6 @@
           type: bazarr
           url: http://bazarr:6767
           key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
-
-    - Qui:
-        icon: mdi-download-network
-        href: https://qui.home52lab.duckdns.org
-        description: qBittorrent web UI
-        server: my-docker
-        container: qui
 
 - Calendar:
     - Releases:
@@ -158,9 +156,22 @@
               color: violet
 
 - System:
+    - Tautulli:
+        icon: tautulli.png
+        href: https://tautulli.home52lab.duckdns.org
+        description: Plex activity
+        server: my-docker
+        container: tautulli
+        widget:
+          type: tautulli
+          url: http://tautulli:8181
+          key: "{{HOMEPAGE_VAR_TAUTULLI_KEY}}"
+          enableUser: true
+
     - Uptime Kuma:
         icon: uptime-kuma.png
-        href: http://{{HOMEPAGE_VAR_LAN_IP}}:3001
+        # href: http://{{HOMEPAGE_VAR_LAN_IP}}:3001
+        href: https://status.home52lab.duckdns.org
         server: my-docker
         container: uptime-kuma
         widget:
@@ -182,7 +193,8 @@
 
     - Authelia:
         icon: authelia.png
-        href: "{{HOMEPAGE_VAR_AUTH_URL}}"
+        # href: "{{HOMEPAGE_VAR_AUTH_URL}}"
+        href: https://auth.home52lab.duckdns.org
         description: SSO
         server: my-docker
         container: authelia

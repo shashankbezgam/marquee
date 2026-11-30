@@ -45,6 +45,7 @@ access_control:
     - domain:
         - 'qui.home52lab.duckdns.org'
         - 'home.home52lab.duckdns.org'
+        - 'status.home52lab.duckdns.org'
       policy: 'two_factor'
   # rules:
   #   - domain:
@@ -54,6 +55,11 @@ access_control:
   #       - 'home.home52lab.duckdns.org'
   #       - 'qui.home52lab.duckdns.org'
   #     policy: 'two_factor'
+  #   - domain: 'status.home52lab.duckdns.org'
+  #     subject:
+  #       - 'group:admins'
+  #       - 'group:friends'
+  #     policy: 'one_factor'
 
 identity_providers:
   oidc:
@@ -62,11 +68,18 @@ identity_providers:
         algorithm: 'RS256'
         use: 'sig'
         key: {{ secret "/config/keys/private.pem" | mindent 10 "|" | msquote }}
+    # authorization_policies:
+    #   admins_only:
+    #     default_policy: 'deny'
+    #     rules:
+    #       - policy: 'two_factor'
+    #         subject: 'group:admins'
     clients:
       - client_id: 'homepage'
         client_name: 'Homepage'
         client_secret: '{{ env "HOMEPAGE_OIDC_CLIENT_SECRET_DIGEST" }}'
         public: false
+        # authorization_policy: 'admins_only'
         authorization_policy: 'two_factor'   # or two_factor
         consent_mode: 'implicit'
         # require_pkce: false
@@ -87,6 +100,7 @@ identity_providers:
       - client_id: 'qui'
         client_name: 'qui'
         client_secret: '{{ env "QUI_OIDC_CLIENT_SECRET_DIGEST" }}'
+        # authorization_policy: 'admins_only'
         public: false
         authorization_policy: 'two_factor'
         consent_mode: 'implicit'

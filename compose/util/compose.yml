@@ -126,6 +126,7 @@ services:
             - "plex.home52lab.duckdns.org:192.168.0.22"
             - "tautulli.home52lab.duckdns.org:192.168.0.22"
             - "seerr.home52lab.duckdns.org:192.168.0.22"
+            - "status.home52lab.duckdns.org:192.168.0.22"
 
     # Homepage dashboard (gethomepage.dev) with Authelia OIDC
     homepage:

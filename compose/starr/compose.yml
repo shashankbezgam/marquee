@@ -18,8 +18,9 @@ services:
             - VPN_SERVICE_PROVIDER=nordvpn
             - VPN_TYPE=wireguard # WireGuard is much faster than OpenVPN
             # OPTIONAL: Pick a specific country if you don't want the default closest one
-            - SERVER_COUNTRIES=Singapore,Malaysia,Hong Kong,Netherlands,Switzerland,United States
-            - SERVER_CITIES=Seattle,Los Angeles,San Francisco,New York
+            - SERVER_COUNTRIES=Netherlands,Switzerland,Singapore,Romania
+            # - SERVER_COUNTRIES=Singapore,Malaysia,Hong Kong,Netherlands,Switzerland,United States
+            # - SERVER_CITIES=Seattle,Los Angeles,San Francisco,New York # Gluetun applies both filters. Only US cities match, so Singapore, Malaysia and the rest are never used.
             # YOUR CREDENTIALS GO HERE:
             - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
             # Glutun can act as an HTTP/HTTPS web proxy

@@ -41,6 +41,11 @@ notifier:
 
 access_control:
   default_policy: 'deny'
+  rules:
+    - domain:
+        - 'qui.home52lab.duckdns.org'
+        - 'home.home52lab.duckdns.org'
+      policy: 'two_factor'
   # rules:
   #   - domain:
   #       - '.home52lab.duckdns.org'

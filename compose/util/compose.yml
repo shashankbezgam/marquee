@@ -119,6 +119,13 @@ services:
             - readonly_socket_net # read-only Docker access via readonly-socket-proxy
         depends_on:
             - readonly-socket-proxy
+        extra_hosts:
+            - "home.home52lab.duckdns.org:192.168.0.22"
+            - "auth.home52lab.duckdns.org:192.168.0.22"
+            - "qui.home52lab.duckdns.org:192.168.0.22"
+            - "plex.home52lab.duckdns.org:192.168.0.22"
+            - "tautulli.home52lab.duckdns.org:192.168.0.22"
+            - "seerr.home52lab.duckdns.org:192.168.0.22"
 
     # Homepage dashboard (gethomepage.dev) with Authelia OIDC
     homepage:
@@ -151,7 +158,7 @@ services:
         depends_on:
             - readonly-socket-proxy
         extra_hosts:
-            - "auth.home52lab.duckdns.org:host-gateway" # ADDED: OIDC discovery, same as qui
+            - "auth.home52lab.duckdns.org:192.168.0.22" # ADDED: OIDC discovery, same as qui
 
     deunhealth:
         image: qmcgaw/deunhealth

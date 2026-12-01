@@ -10,7 +10,7 @@ services:
         labels:
             - wud.watch=true
             - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
+            - wud.trigger.exclude=dockercompose.auto
         volumes:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/gluetun:/gluetun
@@ -156,6 +156,7 @@ services:
             - wud.watch=true
             - wud.watch.digest=true
             - wud.trigger.include=dockercompose.auto
+            - deunhealth.restart.on.unhealthy=true
         environment:
             - PUID=1000
             - PGID=1000
@@ -171,6 +172,7 @@ services:
         depends_on:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected
+                restart: true
 
     lidarr:
         image: lscr.io/linuxserver/lidarr:latest
@@ -227,6 +229,7 @@ services:
             - wud.watch=true
             - wud.watch.digest=true
             - wud.trigger.include=dockercompose.auto
+            - deunhealth.restart.on.unhealthy=true
         environment:
             - LOG_LEVEL=info
             - LOG_HTML=false
@@ -241,6 +244,7 @@ services:
         depends_on:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected
+                restart: true
 
     # sabnzbd:
     #     container_name: sabnzbd

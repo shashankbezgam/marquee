@@ -104,6 +104,7 @@ services:
       environment:
           - DOCKGE_STACKS_DIR=/docker/compose
           - DOCKER_HOST=tcp://docker-socket-proxy:2375
+          - DOCKGE_ENABLE_CONSOLE=true
           - TZ=Asia/Kolkata
       volumes:
           - /docker/appdata/dockge/data:/app/data

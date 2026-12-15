@@ -46,6 +46,7 @@ access_control:
         - 'qui.home52lab.duckdns.org'
         - 'home.home52lab.duckdns.org'
         - 'status.home52lab.duckdns.org'
+        - 'manage.home52lab.duckdns.org'
       policy: 'two_factor'
   # rules:
   #   - domain:

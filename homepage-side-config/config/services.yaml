@@ -179,6 +179,15 @@
           url: http://uptime-kuma:3001
           slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
 
+    - Dockge:
+        icon: dockge.svg
+        # href: http://{{HOMEPAGE_VAR_LAN_IP}}:5001
+        href: https://manage.home52lab.duckdns.org
+        description: Compose stack manager
+        siteMonitor: http://dockge:5001
+        server: my-docker
+        container: dockge
+
     - What's Up Docker:
         icon: whats-up-docker.png
         href: http://{{HOMEPAGE_VAR_LAN_IP}}:3000

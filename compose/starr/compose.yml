@@ -50,7 +50,7 @@ services:
         labels:
             - wud.watch=true
             - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
+            - wud.trigger.exclude=dockercompose.auto
             - deunhealth.restart.on.unhealthy=true
         environment:
             - PUID=1000
@@ -63,8 +63,8 @@ services:
             - /data/torrents:/data/torrents/
         restart: unless-stopped
         healthcheck:
-            test: ["CMD", "curl", "-f", "https://ifconfig.me"]
-            interval: 30s
+            test: ["CMD-SHELL", "curl -sf -m 5 -o /dev/null https://1.1.1.1 || exit 1"]
+            interval: 60s
             timeout: 10s
             retries: 3
         depends_on:
@@ -82,7 +82,7 @@ services:
         labels:
             - wud.watch=true
             - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
+            - wud.trigger.exclude=dockercompose.auto
         env_file:
             - .env
         environment:
@@ -155,7 +155,7 @@ services:
         labels:
             - wud.watch=true
             - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
+            - wud.trigger.exclude=dockercompose.auto
             - deunhealth.restart.on.unhealthy=true
         environment:
             - PUID=1000
@@ -173,6 +173,11 @@ services:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected
                 restart: true
+        healthcheck:
+            test: ["CMD-SHELL", "curl -sf -m 5 -o /dev/null https://1.1.1.1 || exit 1"]
+            interval: 60s
+            timeout: 10s
+            retries: 3
 
     lidarr:
         image: lscr.io/linuxserver/lidarr:latest
@@ -228,7 +233,7 @@ services:
         labels:
             - wud.watch=true
             - wud.watch.digest=true
-            - wud.trigger.include=dockercompose.auto
+            - wud.trigger.exclude=dockercompose.auto
             - deunhealth.restart.on.unhealthy=true
         environment:
             - LOG_LEVEL=info
@@ -245,6 +250,11 @@ services:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected
                 restart: true
+        healthcheck:
+            test: ["CMD-SHELL", "curl -sf -m 5 -o /dev/null https://1.1.1.1 || exit 1"]
+            interval: 60s
+            timeout: 10s
+            retries: 3
 
     # sabnzbd:
     #     container_name: sabnzbd

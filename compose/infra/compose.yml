@@ -1,0 +1,140 @@
+services:
+    docker-socket-proxy:
+        image: tecnativa/docker-socket-proxy:latest
+        container_name: docker-socket-proxy
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.exclude=dockercompose.auto,dockercompose.manual
+        restart: unless-stopped
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        environment:
+            # Enable read-only access for container and image discovery
+            - CONTAINERS=1
+            - IMAGES=1
+            - INFO=1
+            - VERSION=1
+            - EVENTS=1
+            - PING=1
+            - POST=1
+            - NETWORKS=1
+            - VOLUMES=1
+            - DELETE=1
+            # Explicitly deny all mutating operations
+            - BUILD=0
+            - COMMIT=0
+            - EXEC=0
+            - SECRETS=0
+            - SWARM=0
+            - SYSTEM=0
+        networks:
+            - socket_net
+
+    # Dedicated READ-ONLY socket proxy for Homepage (public dashboard)
+    # Used in /docker/appdata/homepage/config/docker.yaml
+    readonly-socket-proxy:
+        image: tecnativa/docker-socket-proxy:latest
+        container_name: readonly-socket-proxy
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.exclude=dockercompose.auto,dockercompose.manual
+        restart: unless-stopped
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        environment:
+            # Homepage only needs to list containers and read their status/stats
+            - CONTAINERS=1
+            - PING=1
+            - VERSION=1
+            # No writes of any kind
+            - POST=0
+            - DELETE=0
+            - IMAGES=0
+            - INFO=0
+            - EVENTS=0
+            - NETWORKS=0
+            - VOLUMES=0
+            - BUILD=0
+            - COMMIT=0
+            - EXEC=0
+            - SECRETS=0
+            - SWARM=0
+            - SYSTEM=0
+        networks:
+            - readonly_socket_net
+
+    wud:
+        image: getwud/wud:latest
+        container_name: wud
+        restart: unless-stopped
+        ports:
+            - "3000:3000"
+        env_file:
+            - .env
+        environment:
+            - WUD_TRIGGER_DOCKERCOMPOSE_AUTO_AUTO=true
+            - WUD_TRIGGER_DOCKERCOMPOSE_AUTO_PRUNE=true
+            - WUD_TRIGGER_DOCKERCOMPOSE_MANUAL_AUTO=false
+            - WUD_TRIGGER_DOCKERCOMPOSE_MANUAL_PRUNE=true
+            - TZ=Asia/Kolkata
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.exclude=dockercompose.auto,dockercompose.manual
+        volumes:
+            - /docker/compose:/docker/compose
+        networks:
+            - backend_net
+            - socket_net
+        depends_on:
+            - docker-socket-proxy
+
+    dockge:
+      image: louislam/dockge:latest
+      container_name: dockge
+      hostname: dockge
+      restart: unless-stopped
+      labels:
+          - wud.watch=true
+          - wud.trigger.exclude=dockercompose.auto,dockercompose.manual
+      ports:
+          - 5001:5001
+      environment:
+          - DOCKGE_STACKS_DIR=/docker/compose
+          - DOCKER_HOST=tcp://docker-socket-proxy:2375
+          - TZ=Asia/Kolkata
+      volumes:
+          - /docker/appdata/dockge/data:/app/data
+          - /docker/compose:/docker/compose
+          - /etc/localtime:/etc/localtime:ro
+      networks:
+          - backend_net
+          - socket_net
+      depends_on:
+          - docker-socket-proxy
+
+    deunhealth:
+      image: qmcgaw/deunhealth:latest
+      container_name: deunhealth
+      restart: always
+      environment:
+          - DOCKER_HOST=tcp://docker-socket-proxy:2375
+          - TZ=Asia/Kolkata
+      labels:
+          - wud.watch=true
+          - wud.trigger.exclude=dockercompose.auto,dockercompose.manual
+      networks:
+          - socket_net
+      depends_on:
+          - docker-socket-proxy
+
+networks:
+    backend_net:
+        external: true
+    socket_net:
+        internal: true
+    readonly_socket_net:
+        name: readonly_socket_net
+        internal: true

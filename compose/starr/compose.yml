@@ -36,11 +36,6 @@ services:
             - 9696:9696 # Prowlarr
         networks:
             - backend_net
-        healthcheck:
-            test: ["CMD-SHELL", "ping -c 1 1.1.1.1 || exit 1"]
-            interval: 10s
-            timeout: 5s
-            retries: 3
         restart: unless-stopped
 
     qbittorrent:

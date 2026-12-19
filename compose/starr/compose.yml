@@ -63,10 +63,11 @@ services:
             - /data/torrents:/data/torrents/
         restart: unless-stopped
         healthcheck:
-            test: ["CMD-SHELL", "curl -sf -m 5 -o /dev/null https://1.1.1.1 || exit 1"]
+            test: ["CMD-SHELL", "curl -sf -m 5 http://127.0.0.1:8080/api/v2/transfer/info | grep -qv '\"connection_status\":\"disconnected\"'"]
             interval: 60s
             timeout: 10s
             retries: 3
+            start_period: 60s
         depends_on:
             gluetunvpn:
                 condition: service_healthy # Wait until VPN is connected

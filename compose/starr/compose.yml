@@ -97,6 +97,60 @@ services:
         extra_hosts:
             - "auth.home52lab.duckdns.org:192.168.0.22"   # proxy server LAN IP
 
+    sabnzbd:
+        image: lscr.io/linuxserver/sabnzbd:latest
+        container_name: sabnzbd
+        hostname: sabnzbd
+        # NO network_mode here. Usenet uses SSL to your provider; no VPN needed.
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.include=dockercompose.auto
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Asia/Kolkata
+        volumes:
+            - /etc/localtime:/etc/localtime:ro
+            - /docker/appdata/sabnzbd:/config
+            - /data/usenet:/data/usenet # TRaSH: only the usenet folder, same path as host
+        ports:
+            - 8085:8080 # Host 8080 is already taken by gluetunvpn (qBittorrent)
+        networks:
+            - backend_net
+        restart: unless-stopped
+
+    decypharr:
+        image: cy01/blackhole:latest
+        container_name: decypharr
+        hostname: decypharr
+        # NO network_mode here. TorBox is HTTPS from their servers.
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.exclude=dockercompose.auto # mount apps: update manually
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Asia/Kolkata
+        volumes:
+            - /etc/localtime:/etc/localtime:ro
+            - /docker/appdata/decypharr:/app               # config.json lives here
+            - /docker/appdata/decypharr/cache:/cache       # DFS chunk cache
+            - /mnt/decypharr:/mnt/decypharr:rshared        # DFS mount, shared out to the host
+            - /data/torrents/debrid:/data/torrents/debrid  # symlinks the arrs import
+        devices:
+            - /dev/fuse:/dev/fuse:rwm
+        cap_add:
+            - SYS_ADMIN
+        security_opt:
+            - apparmor:unconfined
+        ports:
+            - 8282:8282
+        networks:
+            - backend_net
+        restart: unless-stopped
+
     sonarr:
         image: lscr.io/linuxserver/sonarr:latest
         container_name: sonarr
@@ -114,6 +168,7 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/sonarr:/config
             - /data:/data # Shared media folder
+            - /mnt/decypharr:/mnt/decypharr:rslave
         ports:
             - 8989:8989 # Exposes Sonarr WebUI normally
         networks:
@@ -137,6 +192,7 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/radarr:/config
             - /data:/data # Shared media folder
+            - /mnt/decypharr:/mnt/decypharr:rslave
         ports:
             - 7878:7878 # Exposes Radarr WebUI normally
         networks:
@@ -191,6 +247,7 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/lidarr:/config
             - /data:/data # Shared media folder
+            - /mnt/decypharr:/mnt/decypharr:rslave
         ports:
             - 8686:8686 # Exposes Lidarr WebUI normally
         networks:
@@ -215,6 +272,7 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /docker/appdata/bazarr:/config
             - /data/media:/data/media
+            - /mnt/decypharr:/mnt/decypharr:rslave
         networks:
             - backend_net
         restart: unless-stopped

@@ -11,6 +11,14 @@
           url: http://plex:32400
           key: "{{HOMEPAGE_VAR_PLEX_TOKEN}}"
 
+    - AIOStreams:
+      icon: aiostreams.png
+      href: https://aiostreams.home52lab.duckdns.org/stremio/configure
+      description: Stremio addon (TorBox + Usenet)
+      server: my-docker
+      container: aiostreams
+      siteMonitor: http://aiostreams:3000
+
     - Seerr:
         icon: overseerr.png
         href: https://seerr.home52lab.duckdns.org
@@ -70,8 +78,28 @@
           enableLeechProgress: true
           enableLeechSize: true
 
+    - SABnzbd:
+      icon: sabnzbd.png
+      href: http://{{HOMEPAGE_VAR_LAN_IP}}:8085
+      description: Usenet downloads (Eweka)
+      server: my-docker          # same name as in your docker.yaml
+      container: sabnzbd
+      widget:
+        type: sabnzbd
+        url: http://sabnzbd:8080
+        key: "{{HOMEPAGE_VAR_SABNZBD_KEY}}"
+        fields: ["rate", "queue", "timeleft"]
+
+    - Decypharr:
+        icon: decypharr.png
+        href: http://{{HOMEPAGE_VAR_LAN_IP}}:8282
+        description: TorBox debrid + DFS mount
+        server: my-docker
+        container: decypharr
+        siteMonitor: http://decypharr:8282
+    
     - Qui:
-        icon: mdi-download-network
+        icon: qui.png
         href: https://qui.home52lab.duckdns.org
         description: qBittorrent web UI
         server: my-docker
@@ -109,6 +137,7 @@
           type: bazarr
           url: http://bazarr:6767
           key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+
 
 - Calendar:
     - Releases:

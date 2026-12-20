@@ -19,6 +19,7 @@ services:
             - /docker/appdata/plex/config:/config
             - /tmp/plex_transcode:/transcode
             - /data/media:/data/media:ro # shared media folder
+            - /mnt/decypharr:/mnt/decypharr:rslave
         ports:
             - "32400:32400/tcp"
             - "8324:8324/tcp"
@@ -95,6 +96,38 @@ services:
         restart: unless-stopped
         depends_on:
             - plex
+
+    aiostreams:
+        image: ghcr.io/viren070/aiostreams:latest
+        container_name: aiostreams
+        hostname: aiostreams
+        restart: unless-stopped
+        labels:
+            - wud.watch=true
+            - wud.watch.digest=true
+            - wud.trigger.include=dockercompose.auto
+        environment:
+            - TZ=Asia/Kolkata
+            - BASE_URL=https://aiostreams.home52lab.duckdns.org
+            - SECRET_KEY=${AIOSTREAMS_SECRET_KEY}      # openssl rand -hex 32
+            - AIOSTREAMS_AUTH=${AIOSTREAMS_AUTH}       # username:password
+            - AIOSTREAMS_AUTH_REQUIRED=true            # only your accounts can create configs
+            # Authelia SSO for dashboard + config page
+            - AIOSTREAMS_OIDC_ENABLED=true
+            - AIOSTREAMS_OIDC_ISSUER=https://auth.home52lab.duckdns.org
+            - AIOSTREAMS_OIDC_CLIENT_ID=aiostreams
+            - AIOSTREAMS_OIDC_CLIENT_SECRET=${AIOSTREAMS_OIDC_CLIENT_SECRET}
+            - AIOSTREAMS_OIDC_SCOPES=openid,profile,email,groups
+            - AIOSTREAMS_OIDC_GROUP_PERMISSIONS=admins=admin
+            - AIOSTREAMS_OIDC_BUTTON_LABEL=Sign in with Authelia
+        volumes:
+            - /docker/appdata/aiostreams:/app/data
+        ports:
+            - 3003:3000
+        networks:
+            - backend_net
+        extra_hosts:
+            - "auth.home52lab.duckdns.org:192.168.0.22"
 
 networks:
     backend_net:
